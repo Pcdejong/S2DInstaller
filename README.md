@@ -9,8 +9,8 @@ S2DInstaller is a small Android app that runs in the background and feeds profil
 - Opening the app shows the handled files with timestamp and status (SUCCESS, FAILED, COMPLETED), and a log.
 
 ## Install
-1. Download `S2DInstaller-1.0.apk` from the [latest release](../../releases/latest).
-2. Install it (`adb install S2DInstaller-1.0.apk`, or via your MDM). Requires Android 9 or later and Scan2Deploy on the device.
+1. Download the APK (`S2DInstaller-<version>.apk`) from the [latest release](../../releases/latest).
+2. Install it (`adb install S2DInstaller-<version>.apk`, or via your MDM). Requires Android 9 or later and Scan2Deploy on the device.
 3. Open the app once and grant **All files access** (needed to read the folder) and accept the battery-optimization exemption.
 4. Copy `.tar` / `.json` files to `sdcard/Download/S2Dinstaller/`.
 
@@ -34,6 +34,9 @@ Use action `com.datalogic.s2dinstaller.STOP` to stop it.
 - If a project reboots the device (for example a firmware install), no feedback arrives. After the restart the record is marked **COMPLETED (rebooted, no feedback)** and the file is never sent again, which prevents boot loops.
 - Nothing is scanned for 60 seconds after the device boots.
 - A file with the same name, size and date as an already handled one is skipped.
+
+## Manual retry (1.1)
+In the **Processed** list, tap any entry (tar or json, any status, e.g. FAILED or COMPLETED (rebooted, no feedback)) and confirm to send it to Scan2Deploy again. The file is sent from `processed/` (or the inbox if still there), recorded as SENT before sending, and handled with the same feedback logic. It is logged as a manual retry. Retries are never started automatically after a reboot.
 
 ## Logging
 The in-app Log tab lists every step with a timestamp (detection, send, feedback, retries, reboot handling).
