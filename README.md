@@ -35,6 +35,19 @@ Use action `com.datalogic.s2dinstaller.STOP` to stop it.
 - Nothing is scanned for 60 seconds after the device boots.
 - A file with the same name, size and date as an already handled one is skipped.
 
+## Updates never re-process (1.2)
+An app update, boot or normal START never re-sends projects. A file in the inbox is treated as already handled when its name and size match a history entry, or a file with the same name and size is in `processed/`. On the first run after upgrading, files still in the inbox are recorded as `BASELINE (not sent)` instead of being sent. To send an identical file again, use RESTART or tap the entry in the list.
+
+## RESTART: re-apply existing projects (1.2)
+Only this intent re-applies existing projects. It starts the watcher and queues **every .tar/.json in `processed/` and in the inbox** (oldest first), sending them **one at a time**, each logged as `RESTART`. The queue lives in memory only, so a reboot during RESTART does not continue it (bootloop-safe).
+
+```
+adb shell am broadcast -n com.datalogic.s2dinstaller/.ControlReceiver -a com.datalogic.s2dinstaller.RESTART
+```
+```
+intent:#Intent;component=com.datalogic.s2dinstaller/.ControlReceiver;action=com.datalogic.s2dinstaller.RESTART;end
+```
+
 ## Manual retry (1.1)
 In the **Processed** list, tap any entry (tar or json, any status, e.g. FAILED or COMPLETED (rebooted, no feedback)) and confirm to send it to Scan2Deploy again. The file is sent from `processed/` (or the inbox if still there), recorded as SENT before sending, and handled with the same feedback logic. It is logged as a manual retry. Retries are never started automatically after a reboot.
 
