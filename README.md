@@ -1,0 +1,42 @@
+# S2DInstaller
+
+S2DInstaller is a small Android app that runs in the background and feeds profile files to **Datalogic Scan2Deploy**, so devices can be staged without scanning barcodes.
+
+## What it does
+- Watches `sdcard/Download/S2Dinstaller/` for **`.tar`** (sent as `profile-path`) and **`.json`** (sent as `json-path`, unencrypted JSON) files.
+- Waits until a file has stopped growing, then sends the Scan2Deploy `START_SERVICE` intent to `com.datalogic.scan2deploy/.S2dServiceReceiver`, asking for feedback.
+- Receives the Scan2Deploy feedback and records the result.
+- Opening the app shows the handled files with timestamp and status (SUCCESS, FAILED, COMPLETED), and a log.
+
+## Install
+1. Download `S2DInstaller-1.0.apk` from the [latest release](../../releases/latest).
+2. Install it (`adb install S2DInstaller-1.0.apk`, or via your MDM). Requires Android 9 or later and Scan2Deploy on the device.
+3. Open the app once and grant **All files access** (needed to read the folder) and accept the battery-optimization exemption.
+4. Copy `.tar` / `.json` files to `sdcard/Download/S2Dinstaller/`.
+
+Scan2Deploy must have enterprise backup enabled to use `profile-path`.
+
+## Start the watcher with an intent
+The watcher also starts at boot and after an app update. To start or stop it from adb, Scan2Deploy or another app:
+
+```
+adb shell am broadcast -n com.datalogic.s2dinstaller/.ControlReceiver -a com.datalogic.s2dinstaller.START
+```
+```
+intent:#Intent;component=com.datalogic.s2dinstaller/.ControlReceiver;action=com.datalogic.s2dinstaller.START;end
+```
+Use action `com.datalogic.s2dinstaller.STOP` to stop it.
+
+## Processing, retries and reboots
+- Files are handled one at a time. Before sending, a file is moved to `sdcard/Download/S2Dinstaller/processed/` and recorded as SENT.
+- On **success** the record becomes SUCCESS.
+- On an **error** reported by Scan2Deploy the file is retried once; if it fails again it is marked FAILED and not processed again.
+- If a project reboots the device (for example a firmware install), no feedback arrives. After the restart the record is marked **COMPLETED (rebooted, no feedback)** and the file is never sent again, which prevents boot loops.
+- Nothing is scanned for 60 seconds after the device boots.
+- A file with the same name, size and date as an already handled one is skipped.
+
+## Logging
+The in-app Log tab lists every step with a timestamp (detection, send, feedback, retries, reboot handling).
+
+## Notes
+A silent, low-priority notification is shown because Android requires one for background services.
