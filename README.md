@@ -57,7 +57,5 @@ The in-app Log tab lists every step with a timestamp (detection, send, feedback,
 ## Notes
 A silent, low-priority notification is shown because Android requires one for background services.
 
-## 1.3: strictly one project at a time, settle delay
-Fixes a case where a project queued right after a firmware install was lost: Scan2Deploy reports success when the profile script ends, but the firmware service reboots the device a moment later, so the next intent was dropped while its file was already marked as sent.
-- After each feedback the app waits before sending the next file: 30 s normally, 5 minutes when the feedback shows the project starts a system/firmware update (it looks for SystemUpgradeService, systemupdate, reboot, firmware, targetFW). If the device reboots during that time, the remaining files stay in the inbox and are sent after the 60 s boot delay.
-- A file that was sent but never confirmed by feedback (device rebooted or timeout) is now shown as **UNCONFIRMED** instead of completed. It is not resent automatically (boot loop protection); tap it in the Processed list to Retry.
+## OS updates and reboots (1.4)
+A Scan2Deploy OS-update project reports success when its script ends, but the update installs and reboots later. When a project references an OS/firmware update (com.datalogic.systemupdate, SystemUpgradeService, targetFW, REBOOT, firmware), the app shows **REBOOT PENDING** and sends nothing more until the device has rebooted (or 20 minutes passed). Files not yet sent stay in the inbox (not marked SENT) and are processed **alphabetically by file name**, so prefix names like 01_, 02_ to control the order. After any feedback the app waits 30 s; after a boot it waits 60 s. Files sent without confirmed feedback show as **UNCONFIRMED** and can be retried by tapping them.
