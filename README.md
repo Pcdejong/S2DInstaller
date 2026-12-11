@@ -59,3 +59,6 @@ A silent, low-priority notification is shown because Android requires one for ba
 
 ## OS updates and reboots (1.4)
 A Scan2Deploy OS-update project reports success when its script ends, but the update installs and reboots later. When a project references an OS/firmware update (com.datalogic.systemupdate, SystemUpgradeService, targetFW, REBOOT, firmware), the app shows **REBOOT PENDING** and sends nothing more until the device has rebooted (or 20 minutes passed). Files not yet sent stay in the inbox (not marked SENT) and are processed **alphabetically by file name**, so prefix names like 01_, 02_ to control the order. After any feedback the app waits 30 s; after a boot it waits 60 s. Files sent without confirmed feedback show as **UNCONFIRMED** and can be retried by tapping them.
+
+## Device info (1.5)
+The top of the main screen shows the serial number, Android build, Datalogic build and Espresso firmware version. Serial and firmware come from the Datalogic SDK shared library (SYSTEM.SERIAL_NUMBER and SYSTEM.getVersions()[FIRMWARE]), loaded by reflection so the app also runs on non-Datalogic devices (Build and system properties are the fallback; anything unreadable shows Unavailable). The values are refreshed when the app opens and logged whenever the watcher starts (also after boot).
