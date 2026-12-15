@@ -69,3 +69,7 @@ REBOOT PENDING fallback is 90 min and the feedback timeout 90 min (remaining wai
 ## Scan2Deploy monitoring (1.7)
 
 While a file is in flight the app watches Scan2Deploy's foreground service (via Usage access). If the service starts and then stops without feedback (killed, crashed or restarted), the entry is marked `UNCONFIRMED (Scan2Deploy stopped without feedback)`, the queue is released (no 90-minute wait), and nothing is resent automatically - use Retry. If the service does not start within 90 s this is logged. Grant it once: Settings > Special app access > Usage access > S2DInstaller (or tap the status line in the app, or `adb shell appops set com.datalogic.s2dinstaller GET_USAGE_STATS allow`). Without it the app works as before (timeouts only). The main screen shows the monitor state.
+
+
+**1.7.1:** a reboot wait is now triggered only by the commands in a JSON profile's "script"/"action" (not by words such as 'firmware' in its description), so projects like a plain zip cleanup no longer wait up to 90 minutes after success.
+
