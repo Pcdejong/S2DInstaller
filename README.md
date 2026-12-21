@@ -98,3 +98,10 @@ Put ONE optional file `rules.json` in `sdcard/Download/S2Dinstaller/` (it is nev
 - Unknown value (e.g. Espresso version not readable): fail-open. skipIf does not match and runOnlyIf is treated as satisfied, with a warning in the log.
 - Several matching rules: skip wins over wait, wait wins over run.
 - Tap a SKIPPED or WAITING entry and choose **Run anyway** to send it once ignoring the rules. RESTART and manual Retry also ignore rules.
+
+### skipIf vs runOnlyIf (common mistake)
+
+- `skipIf`: the file is **skipped when ALL conditions are true**. To skip a project when the device is already on firmware 3.29.028 or newer: `"skipIf": [{"field":"firmware","op":"atLeast","value":"3.29.028"}]`.
+- `runOnlyIf`: the file **runs only when ALL conditions are true**. `runOnlyIf firmware atLeast 3.29.028` therefore runs the file when the device is *already* on 3.29.028 (the opposite of skipping). Use `runOnlyIf firmware below 3.29.028` for "only run on older firmware".
+- `firmware` is the Datalogic build version (shown as "Firmware version"), `espresso` is the Espresso firmware version.
+- Since 1.8.1 the main screen lists the loaded rules (or the parse error), and the log shows, for every file, the detected values and the outcome of each matching rule (e.g. `Rule 2 runOnlyIf: firmware (3.29.028.20261118s) >= 3.29.028 -> TRUE => ok`).
