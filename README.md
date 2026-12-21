@@ -73,3 +73,28 @@ While a file is in flight the app watches Scan2Deploy's foreground service (via 
 
 **1.7.1:** a reboot wait is now triggered only by the commands in a JSON profile's "script"/"action" (not by words such as 'firmware' in its description), so projects like a plain zip cleanup no longer wait up to 90 minutes after success.
 
+
+## Rules (1.8): skip files or wait for battery
+
+Put ONE optional file `rules.json` in `sdcard/Download/S2Dinstaller/` (it is never treated as a project; the app writes a documented `rules.example.json` there). Rules are evaluated right before a file is sent, with the current device values. A missing or invalid `rules.json` is ignored (the parse error is logged) and files are processed without rules.
+
+```json
+{
+  "waitingBlocksLaterFiles": false,
+  "rules": [
+    { "match": "*espresso*.tar",
+      "skipIf": [ { "field": "espresso", "op": "equals", "value": "3.29.008" } ] },
+    { "match": ["*firmware*.json", "*update*.json"],
+      "runOnlyIf": [ { "field": "battery", "op": "atLeast", "value": 20, "orCharging": true } ] }
+  ]
+}
+```
+
+- `match`: file name or wildcard (`*`, `?`, case-insensitive), a string or a list.
+- Fields: `espresso` (Espresso factory version), `firmware` (Datalogic build, as shown in the app), `androidBuild`, `model` (Build.MODEL, wildcards allowed with equals/notEquals), `battery` (percent; `"orCharging": true` also accepts a connected charger).
+- Operators: `equals` (`=`, `==`), `atLeast` (`>=`), `below` (`<`), `notEquals` (`!=`). Espresso and firmware are compared as dotted numbers (`3.29.008` = `3.29.8`; a trailing suffix such as `s` is ignored).
+- `skipIf`: all listed conditions true, then the file is skipped. It is moved to `processed/` with status `SKIPPED` and the reason, and logged. `runOnlyIf`: all must be true, otherwise the file is not run (non-battery conditions: SKIPPED).
+- Battery condition not met: the file is NOT skipped. It stays in the inbox with status `WAITING (battery)`, is re-checked every minute and when the charger is connected, and is sent when the condition holds. By default later files are not blocked (`waitingBlocksLaterFiles: false`); set it to `true` to keep strict alphabetical order.
+- Unknown value (e.g. Espresso version not readable): fail-open. skipIf does not match and runOnlyIf is treated as satisfied, with a warning in the log.
+- Several matching rules: skip wins over wait, wait wins over run.
+- Tap a SKIPPED or WAITING entry and choose **Run anyway** to send it once ignoring the rules. RESTART and manual Retry also ignore rules.
