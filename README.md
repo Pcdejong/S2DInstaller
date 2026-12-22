@@ -93,11 +93,11 @@ Put ONE optional file `rules.json` in `sdcard/Download/S2Dinstaller/` (it is nev
 - `match`: file name or wildcard (`*`, `?`, case-insensitive), a string or a list.
 - Fields: `espresso` (Espresso factory version), `firmware` (Datalogic build, as shown in the app), `androidBuild`, `model` (Build.MODEL, wildcards allowed with equals/notEquals), `battery` (percent; `"orCharging": true` also accepts a connected charger).
 - Operators: `equals` (`=`, `==`), `atLeast` (`>=`), `below` (`<`), `notEquals` (`!=`). Espresso and firmware are compared as dotted numbers (`3.29.008` = `3.29.8`; a trailing suffix such as `s` is ignored).
-- `skipIf`: all listed conditions true, then the file is skipped. It is moved to `processed/` with status `SKIPPED` and the reason, and logged. `runOnlyIf`: all must be true, otherwise the file is not run (non-battery conditions: SKIPPED).
+- `skipIf`: all listed conditions true, then the file is skipped. The file is deleted, with status `SKIPPED` and the reason kept in the history and log (edit rules.json and download it again to run it). `runOnlyIf`: all must be true, otherwise the file is not run (non-battery conditions: SKIPPED).
 - Battery condition not met: the file is NOT skipped. It stays in the inbox with status `WAITING (battery)`, is re-checked every minute and when the charger is connected, and is sent when the condition holds. By default later files are not blocked (`waitingBlocksLaterFiles: false`); set it to `true` to keep strict alphabetical order.
 - Unknown value (e.g. Espresso version not readable): fail-open. skipIf does not match and runOnlyIf is treated as satisfied, with a warning in the log.
 - Several matching rules: skip wins over wait, wait wins over run.
-- Tap a SKIPPED or WAITING entry and choose **Run anyway** to send it once ignoring the rules. RESTART and manual Retry also ignore rules.
+- Tap a WAITING entry and choose **Run anyway** to send it once ignoring the rules. RESTART also ignores rules.
 
 ### skipIf vs runOnlyIf (common mistake)
 
@@ -105,3 +105,6 @@ Put ONE optional file `rules.json` in `sdcard/Download/S2Dinstaller/` (it is nev
 - `runOnlyIf`: the file **runs only when ALL conditions are true**. `runOnlyIf firmware atLeast 3.29.028` therefore runs the file when the device is *already* on 3.29.028 (the opposite of skipping). Use `runOnlyIf firmware below 3.29.028` for "only run on older firmware".
 - `firmware` is the Datalogic build version (shown as "Firmware version"), `espresso` is the Espresso firmware version.
 - Since 1.8.1 the main screen lists the loaded rules (or the parse error), and the log shows, for every file, the detected values and the outcome of each matching rule (e.g. `Rule 2 runOnlyIf: firmware (3.29.028.20261118s) >= 3.29.028 -> TRUE => ok`).
+
+## 1.9: no processed/ folder
+Files are deleted after successful or skipped handling (failed ones are kept for Retry) and never moved. UNCONFIRMED files (reboot without feedback) are still deleted. An existing processed/ folder from older versions is left untouched (delete it manually if you want). Files are deleted only after feedback is final; the file is deleted only if it is a .tar/.json project, never rules.json.
