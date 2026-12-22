@@ -108,3 +108,11 @@ Put ONE optional file `rules.json` in `sdcard/Download/S2Dinstaller/` (it is nev
 
 ## 1.9: no processed/ folder
 Files are deleted after successful or skipped handling (failed ones are kept for Retry) and never moved. UNCONFIRMED files (reboot without feedback) are still deleted. An existing processed/ folder from older versions is left untouched (delete it manually if you want). Files are deleted only after feedback is final; the file is deleted only if it is a .tar/.json project, never rules.json.
+
+
+## Version comparison (1.9.1)
+For the irmware and espresso fields only the leading dotted number (at most major.minor.build) is compared on both sides: `3.29.028.20261118s` and `3.29.028_20241212` are `3.29.028`; leading zeros are ignored (028 = 28). The Device info screen still shows the full raw string. The log shows `raw=... normalised=...` and, for a failed runOnlyIf, exactly which condition failed.
+
+
+## UI (1.9.2)
+The main screen shows Device info, the status line and the history list with the buttons **Processed**, **Log** and **Rules**. The Rules tab shows the loaded rules (or the parse error) and the last rule evaluations. The Scan2Deploy monitor line is gone from the main screen; the monitor still runs when Usage access is granted (Settings > Special app access > Usage access > S2DInstaller, or `adb shell appops set com.datalogic.s2dinstaller GET_USAGE_STATS allow`) and logs to the Log tab.
