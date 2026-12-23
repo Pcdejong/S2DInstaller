@@ -111,7 +111,7 @@ Files are deleted after successful or skipped handling (failed ones are kept for
 
 
 ## Version comparison (1.9.1)
-For the irmware and espresso fields only the leading dotted number (at most major.minor.build) is compared on both sides: `3.29.028.20261118s` and `3.29.028_20241212` are `3.29.028`; leading zeros are ignored (028 = 28). The Device info screen still shows the full raw string. The log shows `raw=... normalised=...` and, for a failed runOnlyIf, exactly which condition failed.
+For the irmware and espresso fields only the leading dotted number (at most major.minor.build) is compared on both sides: `3.29.028.20261118s` and `3.29.028_20241212` are `3.29.028`; leading zeros are ignored (028 = 28). Device info, the Rules tab and the log all show the normalised version (e.g. 3.29.028). For a failed runOnlyIf the log states exactly which condition failed.
 
 
 ## UI (1.9.2)
