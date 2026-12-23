@@ -116,3 +116,7 @@ For the irmware and espresso fields only the leading dotted number (at most maj
 
 ## UI (1.9.2)
 The main screen shows Device info, the status line and the history list with the buttons **Processed**, **Log** and **Rules**. The Rules tab shows the loaded rules (or the parse error) and the last rule evaluations. The Scan2Deploy monitor line is gone from the main screen; the monitor still runs when Usage access is granted (Settings > Special app access > Usage access > S2DInstaller, or `adb shell appops set com.datalogic.s2dinstaller GET_USAGE_STATS allow`) and logs to the Log tab.
+
+
+## Battery rules (1.9.4)
+A battery condition only applies to files whose own rule contains it: put the `runOnlyIf` battery condition in the rule that matches that file (e.g. the Espresso `.json`). The log now shows e.g. `battery (15%, not charging) >= 20% or charging -> FALSE => WAIT` and notes when no battery condition applies to a file. Note that `adb shell dumpsys battery set ac 0` alone may leave USB power on; use `dumpsys battery unplug` and `dumpsys battery reset` afterwards.
