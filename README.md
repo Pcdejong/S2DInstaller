@@ -124,3 +124,8 @@ A battery condition only applies to files whose own rule contains it: put the `r
 
 ## 1.9.5
 Device info shows the complete firmware string again (rules still use the normalised leading version). The 'Watching ...' line is removed from the main screen; the status line shows 'Ready' or the reboot-pending message.
+
+
+## 2.0.0
+- New look (dark-blue branding, status card, device card, activity cards with status chips); Log and Rules stay behind buttons. App name is now **S2D Installer**; the launcher icon uses the same dark blue.
+- Settle delay after a clean success is 3 s (`SETTLE_SUCCESS_MS`); it stays 30 s after errors/unconfirmed results and after a reboot. A profile that triggers an OS update/reboot still holds the queue (REBOOT PENDING) until the device really reboots; the Scan2Deploy service monitor and the one-profile-at-a-time feedback wait protect against sending while S2D is still busy.
