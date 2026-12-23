@@ -120,3 +120,7 @@ The main screen shows Device info, the status line and the history list with the
 
 ## Battery rules (1.9.4)
 A battery condition only applies to files whose own rule contains it: put the `runOnlyIf` battery condition in the rule that matches that file (e.g. the Espresso `.json`). The log now shows e.g. `battery (15%, not charging) >= 20% or charging -> FALSE => WAIT` and notes when no battery condition applies to a file. Note that `adb shell dumpsys battery set ac 0` alone may leave USB power on; use `dumpsys battery unplug` and `dumpsys battery reset` afterwards.
+
+
+## 1.9.5
+Device info shows the complete firmware string again (rules still use the normalised leading version). The 'Watching ...' line is removed from the main screen; the status line shows 'Ready' or the reboot-pending message.
